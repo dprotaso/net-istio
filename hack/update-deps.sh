@@ -25,6 +25,6 @@ source $(dirname "$0")/library.sh
 
 generate "${ISTIO_VERSION}" ./third_party/istio-latest
 
-go get "istio.io/client-go@v${ISTIO_VERSION}"
-go_update_deps "$@"
+# go get "istio.io/client-go@v${ISTIO_VERSION}"
+# go_update_deps "$@"
 

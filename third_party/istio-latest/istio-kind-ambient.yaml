@@ -16,10 +16,14 @@ apiVersion: install.istio.io/v1alpha1
 kind: IstioOperator
 spec:
   profile: ambient
+  meshConfig:
+    accessLogFile: /dev/stdout
   values:
     global:
       proxy:
         clusterDomain: cluster.local
+        logLevel: debug
+        componentLogLevel: "misc:error"
     pilot:
       autoscaleMin: 1
       autoscaleMax: 3
@@ -39,3 +43,31 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
+      - name: knative-local-gateway
+        enabled: true
+        label:
+          istio: knative-local-gateway
+        k8s:
+          service:
+            type: ClusterIP
+          replicaCount: 1
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          overlays:
+          - apiVersion: apps/v1
+            kind: Deployment
+            name: knative-local-gateway
+            patches:
+            # disable ambient
+            - path: spec.template.metadata.labels.istio\.io/dataplane-mode
+              value: none
+
+            # explicitly disable ambient interception
+            - path: spec.template.metadata.annotations.ambient\.istio\.io/redirection
+              value: disabled
+
+            # enable sidecar injection
+            - path: spec.template.metadata.annotations.sidecar\.istio\.io/inject
+              value: "true"
